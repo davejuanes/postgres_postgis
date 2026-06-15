@@ -1,0 +1,57 @@
+services:
+  postgres_postgis:
+    # Nombre del contenedor
+    container_name: DMJ_postgres_postgis
+    # imagen oficial de postgres y postgis
+    image: postgis/postgis:17-3.5
+    
+    # Reinicio automatico
+    restart: unless-stopped
+
+    # Variables de entorno
+    environment:
+      # Nomnbre de la base de datos
+      POSTGRES_DB: postgisdb
+
+      # Usuario
+      POSTGRES_USER: usuario
+
+      # Contraseña
+      POSTGRES_PASSWORD: password
+    
+    # Puerto de conexión
+    ports:
+      - "5432:5432"
+    
+    # Volumenes
+    volumes:
+    
+      # Volumen persistente para la base de datos, Evita perdidad de informacion al recrear el contenedor
+      - postgis_data:/var/lib/postgresql/data
+
+      # Todo archivo sql se ejecuta solo una vez cuando se inicia el contenedor
+      - ./init:/docker-entrypoint-initdb.d
+
+    # Comunicación interna entre contenedores
+    networks:
+      - postgis_network
+
+  pgadmin:
+    container_name: DMJ_pgadmin
+    image: dpage/pgadmin4
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@gmail.com
+      PGADMIN_DEFAULT_PASSWORD: password
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres_postgis
+    networks:
+      - postgis_network
+
+volumes:
+  postgis_data:
+
+networks:
+  postgis_network:
