@@ -1,0 +1,39 @@
+services:
+  postgres_postgis:
+    container_name: DMJ_postgres_postgis
+    image: postgis/postgis:17-3.5
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: postgisdb
+      POSTGRES_USER: usuario
+      POSTGRES_PASSWORD: password
+
+    volumes:
+      - postgis_data:/var/lib/postgresql/data
+      - ./init:/docker-entrypoint-initdb.d
+
+    networks:
+      - app_network_produccion
+
+  pgadmin:
+    container_name: DMJ_pgadmin
+    image: dpage/pgadmin4
+    restart: unless-stopped
+
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@gmail.com
+      PGADMIN_DEFAULT_PASSWORD: password
+
+    depends_on:
+      - postgres_postgis
+
+    networks:
+      - app_network_produccion
+
+volumes:
+  postgis_data:
+
+networks:
+  app_network_produccion:
+    external: true
